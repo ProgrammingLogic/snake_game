@@ -2,6 +2,9 @@
 .godot/
 /android/
 
+# gdUnit4 test reports
+/reports/
+
 # Personal Claude Code instructions
 CLAUDE.local.md
 .claude/settings.local.json
