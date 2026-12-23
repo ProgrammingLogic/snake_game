@@ -26,7 +26,6 @@ brew install pre-commit
 # otherwise you can use pipx
 pipx install pre-commit
 
-pre-commit autoupdate
 pre-commit install
 pre-commit run --all-files
 ```
