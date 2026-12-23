@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bg0q5sbw6ki0s"]
+
+[ext_resource type="Script" uid="uid://cwtajalvdno2f" path="res://src/game/game.gd" id="1_qnjlk"]
+[ext_resource type="PackedScene" uid="uid://dwiwrggoa3gp8" path="res://src/game/snake/snake.tscn" id="2_s6lek"]
+
+[node name="Game" type="Node2D" unique_id=256425558]
+script = ExtResource("1_qnjlk")
+
+[node name="Snake" parent="." unique_id=1428807176 instance=ExtResource("2_s6lek")]
+position = Vector2(931, 460)
