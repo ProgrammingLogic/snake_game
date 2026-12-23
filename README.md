@@ -1,7 +1,23 @@
-# Godot project template
-Template for making games with Godot
+# snake_game
 
-## install pre-commit
+An implementation of the classic game Snake, made with [Godot](https://godotengine.org/) 4.8 and GDScript.
+
+The project is in early setup, and there is no playable version yet.
+
+## Open the project
+
+1. Install Godot 4.8
+2. Clone this repository
+3. In the Godot Project Manager, import `project.godot`
+
+## Contributing
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, workflow, required checks, and releases
+- [STYLE.md](STYLE.md): GDScript and Godot standards
+- [AGENTS.md](AGENTS.md): rules for AI agents
+
+### Install pre-commit
+
 pre-commit hooks are used to automatically lint and format Godot code. They don't run the unit tests: see [CONTRIBUTING.md](CONTRIBUTING.md) for the required checks.
 
 ```bash
@@ -15,3 +31,6 @@ pre-commit install
 pre-commit run --all-files
 ```
 
+## License
+
+[MIT](LICENSE). Add-ons in `addons/` have their own licenses.
