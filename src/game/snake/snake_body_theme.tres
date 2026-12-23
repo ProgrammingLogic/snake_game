@@ -1,0 +1,21 @@
+[gd_resource type="Theme" format=3 uid="uid://b6gark4m688b0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x885c"]
+bg_color = Color(0.6, 0.060611524, 0.07851988, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xc73k"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[resource]
+SnakeBodyPanel/base_type = &"Panel"
+SnakeBodyPanel/styles/panel = SubResource("StyleBoxFlat_x885c")
+SnakeEyePanel/base_type = &"Panel"
+SnakeEyePanel/styles/panel = SubResource("StyleBoxFlat_xc73k")

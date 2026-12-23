@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dwiwrggoa3gp8"]
 
 [ext_resource type="Script" uid="uid://dvowwf1esc6jk" path="res://src/game/snake/snake.gd" id="1_lpuyv"]
+[ext_resource type="Theme" uid="uid://b6gark4m688b0" path="res://src/game/snake/snake_body_theme.tres" id="2_jknt3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lpuyv"]
 size = Vector2(64, 64)
@@ -11,15 +12,52 @@ script = ExtResource("1_lpuyv")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1913241319]
 shape = SubResource("RectangleShape2D_lpuyv")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=321576478]
+[node name="SnakeHead" type="Panel" parent="." unique_id=45295849]
+custom_minimum_size = Vector2(64, 64)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -32.0
-offset_top = -32.0
-offset_right = 32.0
-offset_bottom = 32.0
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_jknt3")
+theme_type_variation = &"SnakeBodyPanel"
+
+[node name="SnakeEye" type="Panel" parent="SnakeHead" unique_id=939463038]
+custom_maximum_size = Vector2(8, 8)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_jknt3")
+theme_type_variation = &"SnakeEyePanel"
+
+[node name="SnakeEye2" type="Panel" parent="SnakeHead" unique_id=407854980]
+custom_maximum_size = Vector2(8, 8)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_jknt3")
+theme_type_variation = &"SnakeEyePanel"
