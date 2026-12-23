@@ -1,0 +1,9 @@
+exclude: ^addons/
+
+repos:
+  - repo: https://github.com/GDQuest/GDScript-formatter
+    rev: 0.28.0  # autoupdate below moves this to the latest tag
+    hooks:
+      - id: gdscript-formatter
+        args: [--safe]
+      - id: gdscript-linter

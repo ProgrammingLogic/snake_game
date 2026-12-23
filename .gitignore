@@ -1,0 +1,7 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Personal Claude Code instructions
+CLAUDE.local.md
+.claude/settings.local.json
