@@ -49,7 +49,7 @@ The script runs three checks and prints PASS or FAIL for each. If a check can't 
 
 1. **Formatting:** `gdscript-formatter --check` on every `.gd` file outside `addons/`. To fix a file, run `gdscript-formatter --safe path/to/file.gd`.
 2. **Linting:** `gdscript-formatter lint` on the same files.
-3. **Unit tests:** imports the project, then runs gdUnit4 on `res://test`. Exit code 0 is the only pass. 100 means tests failed, and 101 means there were warnings. To run one suite, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a` followed by its path.
+3. **Unit tests:** imports the project, then runs gdUnit4 on `res://tests`. Exit code 0 is the only pass. 100 means tests failed, and 101 means there were warnings. To run one suite, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a` followed by its path.
 
 The script skips `addons/`. If you changed one of our own editor plugins, also run `gdscript-formatter --check` and `gdscript-formatter lint` on its folder.
 

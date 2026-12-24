@@ -46,8 +46,8 @@ else
 fi
 
 echo "== Unit tests =="
-if [ ! -d test ]; then
-	echo "No test/ folder yet, so there are no unit tests to run."
+if [ ! -d tests ]; then
+	echo "No tests/ folder yet, so there are no unit tests to run."
 	report "unit tests" 0
 elif [ ! -f addons/gdUnit4/runtest.sh ]; then
 	echo "gdUnit4 isn't installed in addons/gdUnit4. See CONTRIBUTING.md."
@@ -57,7 +57,7 @@ elif [ -z "${GODOT_BIN:-}" ]; then
 	report "unit tests" 1
 else
 	"$GODOT_BIN" --headless --import
-	bash addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://test
+	bash addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests
 	report "unit tests" $?
 fi
 

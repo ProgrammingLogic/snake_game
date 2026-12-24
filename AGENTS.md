@@ -29,7 +29,7 @@ The deciding question is: **if I took the AI agent away right now, would this st
 
 ### What else you can do without asking
 
-- Create, edit, fix, and delete unit tests and test helpers in `test/`.
+- Create, edit, fix, and delete unit tests and test helpers in `tests/`.
 - Edit comments (`#`) and doc comments (`##`) in game code. Annotations such as `@export` and `@warning_ignore` are code, not comments. Afterward, check `git diff` and confirm that only comment text changed.
 - Resolve merge conflicts, including in `src/`, by keeping or combining code that's already on the two branches. If a conflict needs new game logic, stop and show me the options. I commit the result.
 - Edit documentation, such as the README and the project notes in `docs/agents/`.
@@ -166,7 +166,7 @@ It runs formatting, linting, and the gdUnit4 unit tests, and prints PASS or FAIL
 
 ## Testing
 
-We use gdUnit4, with suites in `test/`. For new core logic and bug fixes in core logic, we follow TDD: you write a failing test and confirm it fails, then stop and hand it to me. I write the game code, and you confirm the test passes. Before you write or change a test, read [docs/agents/testing.md](docs/agents/testing.md) and follow it.
+We use gdUnit4, with suites in `tests/`. For new core logic and bug fixes in core logic, we follow TDD: you write a failing test and confirm it fails, then stop and hand it to me. I write the game code, and you confirm the test passes. Before you write or change a test, read [docs/agents/testing.md](docs/agents/testing.md) and follow it.
 
 ## Debugging
 
