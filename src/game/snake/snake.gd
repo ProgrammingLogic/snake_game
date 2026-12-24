@@ -1,6 +1,7 @@
 class_name Snake
 extends CharacterBody2D
 
+@export var speed := 256 # speed in pixels/second
 @onready var _snake_head: Node2D = %SnakeHead # The snake's head
 ## directions the snake can be going
 enum Directions {
@@ -16,7 +17,17 @@ var _direction_mappings: Dictionary[Directions, int] = {
 	Directions.LEFT: 180,
 	Directions.UP: 270,
 }
-var direction: Directions = Directions.RIGHT # the direction the snake is facing
+var direction: Directions # the direction the snake is facing
+
+
+func _ready() -> void:
+	_change_direction(Directions.RIGHT)
+
+
+func _physics_process(_delta: float) -> void:
+	var angle: float = deg_to_rad(_direction_mappings[direction])
+	velocity = Vector2.from_angle(angle) * speed
+	move_and_slide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
