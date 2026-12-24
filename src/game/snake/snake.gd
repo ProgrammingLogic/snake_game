@@ -30,6 +30,7 @@ var _direction_mappings: Dictionary[Directions, int] = {
 var direction: Directions ## the direction the snake is facing
 
 
+## starts the snake as a single head, facing right
 func _ready() -> void:
 	body_parts = [head]
 	tail = head
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_change_direction(Directions.RIGHT)
 
 
+## shifts the snake once per body part of distance covered, then slides parts by what's left over
 func _process(delta: float) -> void:
 	_unshifted_distance += speed * delta
 	while _unshifted_distance >= BODY_PART_SIZE:
@@ -47,6 +49,7 @@ func _process(delta: float) -> void:
 
 
 ## moves the head one body part, then moves each part to where the part ahead was
+## changes grid_position right away, but position only catches up as parts slide
 func shift(shift_direction: Vector2) -> void:
 	head.move_to(
 		head.grid_position + shift_direction.normalized() * BODY_PART_SIZE,
@@ -69,6 +72,7 @@ func grow() -> void:
 	tail = new_body_part
 
 
+## turns with the move_* actions and adds a part with the grow action
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("move_up"):
 		_change_direction(Directions.UP)

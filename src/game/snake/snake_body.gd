@@ -3,7 +3,7 @@ extends Node2D
 ## One segment of the snake.
 
 var previous_position: Vector2 ## where this part was before its last move
-var previous_direction: Vector2 ## the direction this part was facing before it's last move
+var previous_direction: Vector2 ## the direction this part was facing before its last move
 var direction: Vector2 ## the direction this part is facing
 var grid_position: Vector2 ## the cell this part is in, or sliding into
 
