@@ -13,7 +13,8 @@ Uncommitted changes are expected here, because they are the feature. Don't stop 
 
 1. Read the whole change: `git status`, `git diff master`, and any untracked files. Work from the code as it is now, not from sample code or plans earlier in the conversation. The human may have built it differently on purpose.
 2. Run `./tools/check.sh`. If `GODOT_BIN` isn't set, look for the export in the human's shell profile and set it for the command only.
-3. If any test fails, run every test without stopping at the first failure:
+3. If formatting fails in game code, note the files and carry on. The commit hook fixes them, so it doesn't make the branch not ready. Don't run the formatter on `src/` yourself.
+4. If any test fails, run every test without stopping at the first failure:
 
    ```bash
    ./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -c -a res://tests
@@ -52,8 +53,8 @@ Run `./tools/check.sh` one last time, after every edit.
 
 Read `CONTRIBUTING.md` and fill in `.github/pull_request_template.md`. Print the title and description in one code block, ready to copy. Describe only what the diff contains, check a checklist box only if it was verified, and count changed lines the way CONTRIBUTING.md does.
 
-If a check still fails, mark the draft as not ready and say what has to change first. If everything passes, also give the commit message and the files to include.
+If a check other than formatting still fails, mark the draft as not ready and say what has to change first. Otherwise, also give the commit message and the files to include. If only formatting fails, leave the `./tools/check.sh` box unchecked and say to check it once the commit is in and the script passes.
 
 ## Final message
 
-Start with whether the branch is ready. Then list the game code problems for the human to fix, what changed in the tests and docs, and the pull request draft.
+Start with whether the branch is ready. If formatting failed, list each file with its fix, `gdscript-formatter --safe path/to/file.gd`, and say that the commit hook does the same: it stops the first attempt, so stage the files and commit again. Then list the game code problems for the human to fix, what changed in the tests and docs, and the pull request draft.
