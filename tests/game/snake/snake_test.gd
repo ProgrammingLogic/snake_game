@@ -1,14 +1,16 @@
-# ABOUTME: Unit tests for Snake: start, steering, movement over time, shifting, and growth.
-# ABOUTME: Tests check cells with grid_position, because position lags behind it during a slide.
+# ABOUTME: Unit tests for Snake: start, steering, movement, following the head's path, and growth.
+# ABOUTME: Each test lets the snake process single frames that cover a known distance or angle.
 extends GdUnitTestSuite
 ## Unit tests for [Snake].
 ##
 ## Processing is off by default, so the snake only moves or turns when a test calls
-## [method Snake.shift], [method _travel], or [method _steer].
+## [method _travel] or [method _steer].
 
 const SNAKE_SCENE: PackedScene = preload("uid://dwiwrggoa3gp8")
-const POSITION_TOLERANCE: Vector2 = Vector2(0.01, 0.01)
+## Speeds are whole numbers, so each frame of travel is off by a tiny amount that adds up.
+const POSITION_TOLERANCE: Vector2 = Vector2(0.1, 0.1)
 const DIRECTION_TOLERANCE: Vector2 = Vector2(0.001, 0.001)
+const ROTATION_TOLERANCE: float = 0.001
 
 var _snake: Snake
 
@@ -30,9 +32,9 @@ func test_starts_facing_right() -> void:
 	assert_vector(_snake.direction).is_equal(Vector2.RIGHT)
 
 
-## The head faces the same way as the snake, because parts grown behind it copy its direction.
+## The head is drawn facing the way the snake will move.
 func test_head_starts_facing_the_snakes_direction() -> void:
-	assert_vector(_snake.head.direction).is_equal(_snake.direction)
+	assert_float(_snake.head.rotation).is_equal_approx(_snake.direction.angle(), ROTATION_TOLERANCE)
 
 
 ## The head is the only part at first, so it is also the tail.
@@ -98,152 +100,102 @@ func test_grow_action_adds_a_part_only_when_pressed() -> void:
 	assert_array(_snake.body_parts).has_size(2)
 
 
-## The snake moves one cell in the direction it faces after travelling one cell's length.
+## The head moves the full distance travelled, in the direction it faces.
 ## Expected values are written out so a mistake in Snake's angles can't hide here.
 ## The last case is not a multiple of 90 degrees, because steering can reach any angle.
 func test_travel_follows_direction(
 	direction: Vector2,
 	expected_offset: Vector2,
 	_test_parameters := [
-		[Vector2.RIGHT, Vector2(64, 0)],
-		[Vector2.DOWN, Vector2(0, 64)],
-		[Vector2.LEFT, Vector2(-64, 0)],
-		[Vector2.UP, Vector2(0, -64)],
-		[Vector2(0.6, 0.8), Vector2(38.4, 51.2)],
+		[Vector2.RIGHT, Vector2(80, 0)],
+		[Vector2.DOWN, Vector2(0, 80)],
+		[Vector2.LEFT, Vector2(-80, 0)],
+		[Vector2.UP, Vector2(0, -80)],
+		[Vector2(0.6, 0.8), Vector2(48, 64)],
 	],
 ) -> void:
-	var start: Vector2 = _snake.head.grid_position
+	var start: Vector2 = _snake.head.position
 	_snake.direction = direction
 
 	await _travel(80.0)
 
-	assert_vector(_snake.head.grid_position).is_equal_approx(
-		start + expected_offset,
-		POSITION_TOLERANCE,
-	)
+	assert_vector(_snake.head.position).is_equal_approx(start + expected_offset, POSITION_TOLERANCE)
 
 
-## The next shift goes in the direction the snake was steered to.
-func test_steering_sets_the_direction_of_the_next_shift() -> void:
-	var start: Vector2 = _snake.head.grid_position
+## The head moves on every frame, even when the distance is much shorter than a body part.
+func test_head_moves_every_frame() -> void:
+	var start: Vector2 = _snake.head.position
+
+	await _travel(10.0)
+	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(10, 0), POSITION_TOLERANCE)
+
+	await _travel(10.0)
+	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(20, 0), POSITION_TOLERANCE)
+
+
+## Steering bends the path right away, not after the snake has covered a body part's length.
+func test_head_moves_in_the_direction_it_was_just_steered() -> void:
+	await _travel(10.0)
+	var turning_point: Vector2 = _snake.head.position
 	Input.action_press("move_left")
 	await _steer(30.0)
 	Input.action_release("move_left")
 
-	await _travel(80.0)
+	await _travel(20.0)
 
-	assert_vector(_snake.head.grid_position).is_equal_approx(
-		start + Vector2(55.4256, -32),
+	assert_vector(_snake.head.position).is_equal_approx(
+		turning_point + Vector2(17.3205, -10),
 		POSITION_TOLERANCE,
 	)
 
 
-## Steering in the middle of a slide doesn't change the cell the head is sliding into.
-func test_steering_during_a_slide_keeps_the_cell() -> void:
-	var start: Vector2 = _snake.head.grid_position
-	await _travel(80.0)
-	Input.action_press("move_left")
+## Parts stay one part's length apart along the path, so they go around a corner, not across it.
+## The head ends 96 pixels past the corner, which leaves the last part 32 pixels before it.
+func test_parts_follow_the_heads_path_around_a_corner() -> void:
+	_snake.grow()
+	await _travel(64.0)
+	_snake.grow()
+	await _travel(64.0)
+	var corner: Vector2 = _snake.head.position
 
-	await _steer(30.0)
+	_snake.direction = Vector2.DOWN
+	await _travel(96.0)
 
-	assert_vector(_snake.head.grid_position).is_equal(start + Vector2(64, 0))
-	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(16, 0), POSITION_TOLERANCE)
-
-
-## The snake stays in its cell until it has travelled a whole cell's length.
-func test_travel_less_than_one_cell_does_not_shift() -> void:
-	var start: Vector2 = _snake.head.grid_position
-
-	await _travel(48.0)
-
-	assert_vector(_snake.head.grid_position).is_equal(start)
+	_assert_part(_snake.body_parts[0], corner + Vector2(0, 96), Vector2.DOWN)
+	_assert_part(_snake.body_parts[1], corner + Vector2(0, 32), Vector2.DOWN)
+	_assert_part(_snake.body_parts[2], corner + Vector2(-32, 0), Vector2.RIGHT)
 
 
-## Distance left over from one frame counts toward the next shift, and sets how far parts slide.
-func test_travel_keeps_leftover_distance() -> void:
-	var start: Vector2 = _snake.head.grid_position
-
-	await _travel(48.0)
-	await _travel(48.0)
-
-	assert_vector(_snake.head.grid_position).is_equal(start + Vector2(64, 0))
-	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(32, 0), POSITION_TOLERANCE)
-
-
-## A single long frame shifts the snake once for every cell it covers.
-func test_travel_shifts_several_times_in_one_long_frame() -> void:
-	var start: Vector2 = _snake.head.grid_position
-
-	await _travel(160.0)
-
-	assert_vector(_snake.head.grid_position).is_equal(start + Vector2(128, 0))
-	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(96, 0), POSITION_TOLERANCE)
-
-
-## A shift moves the head exactly one cell, whatever the length of the direction vector.
-func test_shift_moves_head_one_body_part(
-	shift_direction: Vector2,
-	expected_offset: Vector2,
-	_test_parameters := [
-		[Vector2.RIGHT, Vector2(64, 0)],
-		[Vector2.DOWN, Vector2(0, 64)],
-		[Vector2.LEFT, Vector2(-64, 0)],
-		[Vector2.UP, Vector2(0, -64)],
-		[Vector2(5, 0), Vector2(64, 0)],
-	],
-) -> void:
-	var start: Vector2 = _snake.head.grid_position
-
-	_snake.shift(shift_direction)
-
-	assert_vector(_snake.head.grid_position).is_equal_approx(
-		start + expected_offset,
-		POSITION_TOLERANCE,
-	)
-
-
-## Every part behind the head takes the cell and direction of the part ahead of it.
-## Turning between shifts catches parts that copy the head's movement instead of following it.
-func test_shift_moves_each_part_to_where_the_part_ahead_was() -> void:
-	_grow_after_shifting(2)
-	_snake.shift(Vector2.DOWN)
-	var cells_before: Array[Vector2] = _get_part_cells()
-	var directions_before: Array[Vector2] = _get_part_directions()
-
-	_snake.shift(Vector2.LEFT)
-
-	assert_array(_get_part_cells().slice(1)).is_equal(cells_before.slice(0, -1))
-	assert_array(_get_part_directions().slice(1)).is_equal(directions_before.slice(0, -1))
-
-
-## Growing adds one tail part, in the cell and direction the old tail had before the last shift.
-func test_grow_adds_one_part_where_the_tail_was() -> void:
-	_snake.shift(Vector2.RIGHT)
-	var old_tail_cell: Vector2 = _snake.tail.grid_position
-	var old_part_count: int = _snake.body_parts.size()
-	_snake.shift(Vector2.DOWN)
-
+## Growing adds one part to the end of the snake, and that part becomes the tail.
+func test_grow_adds_one_tail_part() -> void:
 	_snake.grow()
 
-	assert_array(_snake.body_parts).has_size(old_part_count + 1)
+	assert_array(_snake.body_parts).has_size(2)
 	assert_object(_snake.tail).is_same(_snake.body_parts.back())
 	assert_object(_snake.tail.get_parent()).is_same(_snake)
-	assert_vector(_snake.tail.grid_position).is_equal(old_tail_cell)
-	assert_vector(_snake.tail.position).is_equal(old_tail_cell)
-	assert_vector(_snake.tail.direction).is_equal(Vector2.RIGHT)
 
 
-## Parts added between the same two shifts start in one cell, then separate on the next shift.
-func test_parts_grown_together_separate_on_the_next_shift() -> void:
-	_snake.shift(Vector2.RIGHT)
-	var start: Vector2 = _snake.head.grid_position
-	_snake.grow()
+## The snake can grow before it has moved, so there is already a path behind the head.
+func test_grow_before_moving_adds_the_part_behind_the_head() -> void:
+	var start: Vector2 = _snake.head.position
+
 	_snake.grow()
 
-	_snake.shift(Vector2.RIGHT)
+	_assert_part(_snake.tail, start - Vector2(64, 0), Vector2.RIGHT)
 
-	var expected_cells: Array[Vector2] = [start + Vector2(64, 0), start, start - Vector2(64, 0)]
-	assert_array(_get_part_cells()).is_equal(expected_cells)
+
+## A part appears on the path one part's length behind the old tail, before the next frame.
+## Short steps give the snake old path to trim, which must leave enough for the added part.
+func test_grow_adds_the_part_on_the_path_behind_the_tail() -> void:
+	_snake.grow()
+	await _travel_in_steps(32.0, 6)
+	var corner: Vector2 = _snake.head.position
+	_snake.direction = Vector2.DOWN
+	await _travel_in_steps(32.0, 3)
+
+	_snake.grow()
+
+	_assert_part(_snake.tail, corner + Vector2(-32, 0), Vector2.RIGHT)
 
 
 ## Lets the snake process exactly one frame, at the speed that covers [param distance] pixels.
@@ -271,27 +223,23 @@ func _process_one_frame() -> void:
 	_snake.set_process(false)
 
 
-## Shifts right and grows, [param part_count] times.
-func _grow_after_shifting(part_count: int) -> void:
-	for _part_number: int in part_count:
-		_snake.shift(Vector2.RIGHT)
-		_snake.grow()
+## Travels [param step_distance] pixels per frame, for [param step_count] frames.
+func _travel_in_steps(step_distance: float, step_count: int) -> void:
+	for _step: int in step_count:
+		await _travel(step_distance)
 
 
-## Returns each part's cell, from head to tail.
-func _get_part_cells() -> Array[Vector2]:
-	var cells: Array[Vector2] = []
-	for body_part: SnakeBody in _snake.body_parts:
-		cells.append(body_part.grid_position)
-	return cells
-
-
-## Returns each part's direction, from head to tail.
-func _get_part_directions() -> Array[Vector2]:
-	var directions: Array[Vector2] = []
-	for body_part: SnakeBody in _snake.body_parts:
-		directions.append(body_part.direction)
-	return directions
+## Checks where [param body_part] is and which way it faces.
+func _assert_part(
+	body_part: SnakeBody,
+	expected_position: Vector2,
+	expected_direction: Vector2,
+) -> void:
+	assert_vector(body_part.position).is_equal_approx(expected_position, POSITION_TOLERANCE)
+	assert_vector(Vector2.from_angle(body_part.rotation)).is_equal_approx(
+		expected_direction,
+		DIRECTION_TOLERANCE,
+	)
 
 
 ## Returns an input event that presses or releases [param action].

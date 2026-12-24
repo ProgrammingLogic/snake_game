@@ -24,17 +24,9 @@ Leave out lines that don't apply. Label unconfirmed causes **Theory**.
 ### Snake
 
 - **File:** `src/game/snake/snake.gd`
-- **Checked against:** `cbf34005`
-- **Does:** steers while `move_left` or `move_right` is held, adds up the distance travelled each frame, shifts every part one cell per 64 pixels, and slides the parts between cells
+- **Checked against:** `4a1aaf0e`
+- **Does:** steers while `move_left` or `move_right` is held, moves the head the way it faces every frame, records the head's path in a `Curve2D`, and places the other parts along that path, 64 pixels apart
 - **Used by:** `game.tscn`
-- **Watch out for:** cells are 64 pixels apart but not on a fixed grid, because the snake can face any angle. Steering turns the head right away, but its path only bends at the next shift (`test_steering_during_a_slide_keeps_the_cell`).
-- **Watch out for:** `shift()` and `grow()` work in cells. After `shift()`, a part's `position` doesn't change until `_process()` slides it, so read `grid_position` to find out which cell a part is in.
-- **Watch out for:** parts grown between the same two shifts share one cell until the next shift (`test_parts_grown_together_separate_on_the_next_shift`)
-
-### SnakeBody
-
-- **File:** `src/game/snake/snake_body.gd`
-- **Checked against:** `2676efe1`
-- **Does:** stores one part's current and previous cell and direction, and slides the part between the two cells
-- **Used by:** `Snake`, `SnakeBodyFactory`, and the scenes `snake_body.tscn`, `snake_head.tscn`, and `default_snake_body.tscn`
-- **Watch out for:** `previous_position` is the previous cell, not the last drawn position
+- **Watch out for:** the path keeps only one spare part's length behind the tail. Parts grown faster than the snake covers 64 pixels share the end of the path until it moves on, because `Curve2D` clamps offsets below 0.
+- **Watch out for:** `_trim_path()` must always keep more than 0 pixels. The loop only ends because at least one part's length is kept, which also leaves at least two points on the path.
+- **Watch out for:** no test fails if the path is never trimmed. It would only show as a path that keeps growing.
