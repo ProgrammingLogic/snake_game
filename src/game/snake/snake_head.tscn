@@ -3,9 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://kr41uvptd8fi" path="res://src/game/snake/snake_body.tscn" id="1_2gp41"]
 [ext_resource type="Theme" uid="uid://b6gark4m688b0" path="res://src/game/snake/snake_body_theme.tres" id="2_giwjv"]
 
-[node name="SnakeHead" unique_id=1104769428 node_paths=PackedStringArray("animation_player") instance=ExtResource("1_2gp41")]
-rotation = 3.1415927
-animation_player = NodePath("")
+[node name="SnakeHead" unique_id=1104769428 instance=ExtResource("1_2gp41")]
 
 [node name="BodyPanel" type="Panel" parent="." index="0" unique_id=220328494]
 custom_minimum_size = Vector2(64, 64)

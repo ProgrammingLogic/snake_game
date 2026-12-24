@@ -15,7 +15,7 @@ func place_at(new_position: Vector2, new_direction: Vector2) -> void:
 	previous_position = new_position
 	previous_direction = new_direction
 	position = new_position
-	update_rotation()
+	rotation = direction.angle()
 
 
 ## moves this part to a new cell and remembers where it was
@@ -24,14 +24,9 @@ func move_to(new_position: Vector2, new_direction: Vector2) -> void:
 	previous_direction = direction
 	grid_position = new_position
 	direction = new_direction
-	update_rotation()
+	rotation = direction.angle()
 
 
 ## draws this part between its last cell (0.0) and its current one (1.0)
 func slide(progress: float) -> void:
 	position = previous_position.lerp(grid_position, progress)
-
-
-## turns this part to face its direction
-func update_rotation() -> void:
-	rotation = direction.angle()

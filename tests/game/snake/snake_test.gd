@@ -1,13 +1,14 @@
-# ABOUTME: Unit tests for Snake: starting state, input, movement over time, shifting, and growth.
+# ABOUTME: Unit tests for Snake: start, steering, movement over time, shifting, and growth.
 # ABOUTME: Tests check cells with grid_position, because position lags behind it during a slide.
 extends GdUnitTestSuite
 ## Unit tests for [Snake].
 ##
-## Processing is off by default, so the snake only moves when a test calls [method Snake.shift]
-## or [method _travel].
+## Processing is off by default, so the snake only moves or turns when a test calls
+## [method Snake.shift], [method _travel], or [method _steer].
 
 const SNAKE_SCENE: PackedScene = preload("uid://dwiwrggoa3gp8")
 const POSITION_TOLERANCE: Vector2 = Vector2(0.01, 0.01)
+const DIRECTION_TOLERANCE: Vector2 = Vector2(0.001, 0.001)
 
 var _snake: Snake
 
@@ -18,9 +19,20 @@ func before_test() -> void:
 	_snake.set_process(false)
 
 
+## Held actions are global state, so they would leak into the next test.
+func after_test() -> void:
+	for action: String in ["move_left", "move_right"]:
+		Input.action_release(action)
+
+
 ## The snake faces right before any input.
 func test_starts_facing_right() -> void:
-	assert_int(_snake.direction).is_equal(Snake.Directions.RIGHT)
+	assert_vector(_snake.direction).is_equal(Vector2.RIGHT)
+
+
+## The head faces the same way as the snake, because parts grown behind it copy its direction.
+func test_head_starts_facing_the_snakes_direction() -> void:
+	assert_vector(_snake.head.direction).is_equal(_snake.direction)
 
 
 ## The head is the only part at first, so it is also the tail.
@@ -30,38 +42,52 @@ func test_starts_with_only_a_head() -> void:
 	assert_object(_snake.tail).is_same(_snake.head)
 
 
-## Pressing a move action turns the snake that way.
-## Each case starts at a right angle to the new direction, so it is a legal turn in Snake.
-func test_move_action_press_sets_direction(
+## Holding left turns the snake counterclockwise, and holding right turns it clockwise.
+## Expected values are 30 degrees from facing right, where y points down.
+func test_holding_a_steering_action_turns_the_snake(
 	action: String,
-	start: Snake.Directions,
-	expected: Snake.Directions,
+	expected: Vector2,
 	_test_parameters := [
-		["move_up", Snake.Directions.RIGHT, Snake.Directions.UP],
-		["move_down", Snake.Directions.RIGHT, Snake.Directions.DOWN],
-		["move_left", Snake.Directions.UP, Snake.Directions.LEFT],
-		["move_right", Snake.Directions.UP, Snake.Directions.RIGHT],
+		["move_left", Vector2(0.866025, -0.5)],
+		["move_right", Vector2(0.866025, 0.5)],
 	],
 ) -> void:
-	_snake.direction = start
+	Input.action_press(action)
 
-	get_viewport().push_input(_create_action_event(action, true))
+	await _steer(30.0)
 
-	assert_int(_snake.direction).is_equal(expected)
-
-
-## Only the press turns the snake, not the release.
-func test_move_action_release_keeps_direction() -> void:
-	get_viewport().push_input(_create_action_event(&"move_up", false))
-
-	assert_int(_snake.direction).is_equal(Snake.Directions.RIGHT)
+	assert_vector(_snake.direction).is_equal_approx(expected, DIRECTION_TOLERANCE)
 
 
-## Actions the snake doesn't use leave its direction alone.
-func test_unrelated_action_keeps_direction() -> void:
-	get_viewport().push_input(_create_action_event(&"ui_accept", true))
+## The turn is relative to where the snake faces, so it adds up for as long as the action is held.
+func test_turn_adds_up_while_the_action_is_held() -> void:
+	Input.action_press("move_left")
 
-	assert_int(_snake.direction).is_equal(Snake.Directions.RIGHT)
+	await _steer(30.0)
+	await _steer(30.0)
+
+	assert_vector(_snake.direction).is_equal_approx(Vector2(0.5, -0.866025), DIRECTION_TOLERANCE)
+
+
+## Releasing the action stops the turn and keeps the direction reached so far.
+func test_releasing_the_action_stops_the_turn() -> void:
+	Input.action_press("move_left")
+	await _steer(30.0)
+
+	Input.action_release("move_left")
+	await _steer(30.0)
+
+	assert_vector(_snake.direction).is_equal_approx(Vector2(0.866025, -0.5), DIRECTION_TOLERANCE)
+
+
+## Holding both steering actions cancels them out.
+func test_holding_both_steering_actions_keeps_direction() -> void:
+	Input.action_press("move_left")
+	Input.action_press("move_right")
+
+	await _steer(30.0)
+
+	assert_vector(_snake.direction).is_equal_approx(Vector2.RIGHT, DIRECTION_TOLERANCE)
 
 
 ## Pressing the grow action adds one part, and releasing it adds none.
@@ -74,14 +100,16 @@ func test_grow_action_adds_a_part_only_when_pressed() -> void:
 
 ## The snake moves one cell in the direction it faces after travelling one cell's length.
 ## Expected values are written out so a mistake in Snake's angles can't hide here.
+## The last case is not a multiple of 90 degrees, because steering can reach any angle.
 func test_travel_follows_direction(
-	direction: Snake.Directions,
+	direction: Vector2,
 	expected_offset: Vector2,
 	_test_parameters := [
-		[Snake.Directions.RIGHT, Vector2(64, 0)],
-		[Snake.Directions.DOWN, Vector2(0, 64)],
-		[Snake.Directions.LEFT, Vector2(-64, 0)],
-		[Snake.Directions.UP, Vector2(0, -64)],
+		[Vector2.RIGHT, Vector2(64, 0)],
+		[Vector2.DOWN, Vector2(0, 64)],
+		[Vector2.LEFT, Vector2(-64, 0)],
+		[Vector2.UP, Vector2(0, -64)],
+		[Vector2(0.6, 0.8), Vector2(38.4, 51.2)],
 	],
 ) -> void:
 	var start: Vector2 = _snake.head.grid_position
@@ -93,6 +121,33 @@ func test_travel_follows_direction(
 		start + expected_offset,
 		POSITION_TOLERANCE,
 	)
+
+
+## The next shift goes in the direction the snake was steered to.
+func test_steering_sets_the_direction_of_the_next_shift() -> void:
+	var start: Vector2 = _snake.head.grid_position
+	Input.action_press("move_left")
+	await _steer(30.0)
+	Input.action_release("move_left")
+
+	await _travel(80.0)
+
+	assert_vector(_snake.head.grid_position).is_equal_approx(
+		start + Vector2(55.4256, -32),
+		POSITION_TOLERANCE,
+	)
+
+
+## Steering in the middle of a slide doesn't change the cell the head is sliding into.
+func test_steering_during_a_slide_keeps_the_cell() -> void:
+	var start: Vector2 = _snake.head.grid_position
+	await _travel(80.0)
+	Input.action_press("move_left")
+
+	await _steer(30.0)
+
+	assert_vector(_snake.head.grid_position).is_equal(start + Vector2(64, 0))
+	assert_vector(_snake.head.position).is_equal_approx(start + Vector2(16, 0), POSITION_TOLERANCE)
 
 
 ## The snake stays in its cell until it has travelled a whole cell's length.
@@ -196,7 +251,21 @@ func test_parts_grown_together_separate_on_the_next_shift() -> void:
 ## the snake is about to receive.
 func _travel(distance: float) -> void:
 	await get_tree().process_frame
-	_snake.speed = roundi(distance / get_process_delta_time())
+	_snake.base_speed = roundi(distance / get_process_delta_time())
+	await _process_one_frame()
+
+
+## Lets the snake process exactly one frame without moving, at the turn speed that covers
+## [param degrees]. The snake only turns if a steering action is held.
+func _steer(degrees: float) -> void:
+	await get_tree().process_frame
+	_snake.base_speed = 0
+	_snake.base_turn_speed = roundi(degrees / get_process_delta_time())
+	await _process_one_frame()
+
+
+## Turns processing on for the frame that is about to be processed, then off again.
+func _process_one_frame() -> void:
 	_snake.set_process(true)
 	await get_tree().process_frame
 	_snake.set_process(false)
