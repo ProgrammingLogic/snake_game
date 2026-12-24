@@ -32,4 +32,4 @@ When squash-merging, paste this section into the commit message as the `BREAKING
 - [ ] The title follows Conventional Commits, since it becomes the squash commit message
 - [ ] `./tools/check.sh` passes
 - [ ] The game still runs from `master` after this merges
-- [ ] Under 300 changed lines, or the description says why it can't be split (CONTRIBUTING.md#size)
+- [ ] About 300 changed lines or fewer in `.gd` files, or the description says why it can't be split (CONTRIBUTING.md#size)

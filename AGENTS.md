@@ -160,7 +160,7 @@ It runs formatting, linting, and the gdUnit4 unit tests, and prints PASS or FAIL
 - List the files to include and give me the full commit message, ready to copy.
 - Don't add yourself to the message, such as with a `Co-Authored-By` or "Generated with" line.
 - When a feature's code and tests are finished, propose a pull request title and description. I'll open it.
-- Count the changed lines the way CONTRIBUTING.md does. If there are more than 300, suggest how to split the work.
+- Count the changed lines the way CONTRIBUTING.md does. If there are well over 300, suggest how to split the work.
 - Say clearly if it contains a breaking change.
 - For a release, propose the version number and list the commits that justify it. I choose the number and publish it.
 
