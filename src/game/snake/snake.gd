@@ -3,7 +3,7 @@ extends Node2D
 ## The player's snake. Moves constantly and turns while move_left or move_right is held.
 
 const BODY_PART_SIZE := 64 ## size of each body part in pixels
-const WRAP_MARGIN: float = BODY_PART_SIZE * sqrt(2.0) / 2.0
+const WRAP_MARGIN: float = BODY_PART_SIZE * sqrt(2.0) / 2.0 ## hides a part at any angle
 
 var direction: Vector2 = Vector2.RIGHT ## the direction the head faces and moves in
 var body_parts: Array[SnakeBody] = [] ## the snake's parts, from head to tail
@@ -27,7 +27,8 @@ func grow() -> void:
 	_place_body_parts()
 
 
-## sets the bounds the snake can move around in
+## sets the bounds the snake wraps around in, from the size of the screen
+## adds a margin, so each part is fully hidden before it wraps
 func set_bounds(bound_size: Vector2) -> void:
 	bounds = Rect2(-position, bound_size)
 	bounds = bounds.grow(WRAP_MARGIN)
@@ -51,7 +52,7 @@ func _process(delta: float) -> void:
 	_place_body_parts()
 
 
-## moves the head the way it faces and adds its position to the path
+## moves the head the way it faces, adds its position to the path, and wraps both at the bounds
 func _move_head(distance: float) -> void:
 	var unwrapped_position: Vector2 = head.position + direction * distance
 	_path.add_point(unwrapped_position)
