@@ -15,6 +15,20 @@ Entry format:
 - **Next time:** what to do instead
 ```
 
+### The first test failure hides later ones
+
+- **What happened:** `tools/check.sh` reported 6 failing cases out of 13. The full suite had 11 failing out of 19.
+- **Cause:** gdUnit4 stops after the first failed assertion unless it gets `-c`, and `tools/check.sh` doesn't pass it
+- **Source:** the `--continue` help text in `addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd`, and a run with and without `-c`
+- **Next time:** when a test fails, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -c -a res://tests` to see every failure
+
+### Testing movement that depends on frame time
+
+- **What happened:** `_process()` gets a different delta every frame, and the linter rejects tests that call it directly
+- **Cause:** `process_frame` is emitted before nodes are processed, so a test that awaits it can read the delta the node is about to receive
+- **Source:** `_travel()` in `tests/game/snake/snake_test.gd`, which gave the same results in repeated runs
+- **Next time:** turn processing off in `before_test()`, then let the node process one frame with a speed worked out from that delta
+
 ## Decisions
 
 Entry format:

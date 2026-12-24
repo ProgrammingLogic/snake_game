@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b5wrepxg41yro"]
+
+[ext_resource type="PackedScene" uid="uid://kr41uvptd8fi" path="res://src/game/snake/snake_body.tscn" id="1_ql5ry"]
+[ext_resource type="Theme" uid="uid://b6gark4m688b0" path="res://src/game/snake/snake_body_theme.tres" id="2_j6nyi"]
+
+[node name="DefaultSnakeBody" unique_id=1104769428 node_paths=PackedStringArray("animation_player") instance=ExtResource("1_ql5ry")]
+rotation = 3.1415927
+animation_player = NodePath("")
+
+[node name="BodyPanel" type="Panel" parent="." index="0" unique_id=1826052964]
+custom_minimum_size = Vector2(64, 64)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_j6nyi")
+theme_type_variation = &"SnakeBodyPanel"
+metadata/_edit_lock_ = true

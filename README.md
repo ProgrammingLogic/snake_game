@@ -2,7 +2,7 @@
 
 An implementation of the classic game Snake, made with [Godot](https://godotengine.org/) 4.8 and GDScript.
 
-The project is in early setup, and there is no playable version yet.
+The project is in early development. The snake moves, turns with WASD or the arrow keys, and grows by one part when you press Q. There is no food, score, or game over yet.
 
 ## Open the project
 
