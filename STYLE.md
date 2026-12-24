@@ -59,5 +59,6 @@ Within each group, public comes before private. If a file has `ABOUTME: ` commen
 - Call down, signal up: parents call methods on their children, and children emit signals
 - Scenes should run on their own. If one needs something from outside, its parent provides it.
 - Use an autoload only for a system that is truly global and owns its own data
+- Reference scenes, scripts, and other resources in code by `uid://`, never by `res://` path: `preload("uid://dwiwrggoa3gp8")`. Copy the UID from the first line of the `.tscn` or `.tres` file, or from the `.uid` or `.import` file next to the resource. Folders have no UIDs, so command-line arguments such as `res://tests` still use paths.
 - Resources are shared by reference. Watch for instances that accidentally share state.
 - NEVER edit `.godot/`, `*.import`, or `*.uid` files by hand
