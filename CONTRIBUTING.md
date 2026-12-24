@@ -11,10 +11,11 @@ How changes get from an idea to `master` to a release.
 We use [trunk-based development](https://trunkbaseddevelopment.com/): everyone works from one main branch, `master`, using short-lived branches. One difference is on purpose: pull requests don't wait for a review before merging, because the team is very small and waiting would block all work. See [Review](#review).
 
 1. Create a branch from the latest `master`
-2. Make the change, and commit as you go
-3. Run the [required checks](#required-checks)
-4. Open a pull request into `master`
-5. Squash-merge it, then delete the branch
+2. Where possible, write the tests before the code is finished. They can refer to code that doesn't exist yet, so expect them to fail or not load.
+3. Make the change, and commit as you go
+4. Make sure the tests pass, and run the [required checks](#required-checks)
+5. Open a pull request into `master`
+6. Squash-merge it, then delete the branch
 
 Each pull request becomes one commit on `master`, so commits on your branch can be work in progress or backups. Git doesn't count a squash-merged branch as merged, so delete it locally with `git branch -D`.
 
@@ -49,7 +50,7 @@ The script runs three checks and prints PASS or FAIL for each. If a check can't 
 
 1. **Formatting:** `gdscript-formatter --check` on every `.gd` file outside `addons/`. To fix a file, run `gdscript-formatter --safe path/to/file.gd`.
 2. **Linting:** `gdscript-formatter lint` on the same files.
-3. **Unit tests:** imports the project, then runs gdUnit4 on `res://tests`. Exit code 0 is the only pass. 100 means tests failed, and 101 means there were warnings. To run one suite, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a` followed by its path.
+3. **Unit tests:** imports the project, then runs gdUnit4 on `res://tests`. Exit code 0 is the only pass. 100 means tests failed, 101 means there were warnings, and 105 means a test script didn't load, which stops every suite in the run. To run one suite, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a` followed by its path.
 
 The script skips `addons/`. If you changed one of our own editor plugins, also run `gdscript-formatter --check` and `gdscript-formatter lint` on its folder.
 
