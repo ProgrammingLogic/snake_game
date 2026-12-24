@@ -40,7 +40,7 @@ Use a type and a short description in lowercase, with hyphens between words. The
 
 ## Required checks
 
-Run them before every commit and every push. All of them must pass. Nothing runs them on GitHub, so it's up to you.
+Run them before every commit and every push. All of them must pass, except that formatting errors can wait for the commit hook. Nothing runs them on GitHub, so it's up to you.
 
 ```bash
 ./tools/check.sh
@@ -48,7 +48,7 @@ Run them before every commit and every push. All of them must pass. Nothing runs
 
 The script runs three checks and prints PASS or FAIL for each. If a check can't run, for example because a tool is missing, it counts as a failure.
 
-1. **Formatting:** `gdscript-formatter --check` on every `.gd` file outside `addons/`. To fix a file, run `gdscript-formatter --safe path/to/file.gd`.
+1. **Formatting:** `gdscript-formatter --check` on every `.gd` file outside `addons/`. The commit hook fixes the files you commit, then stops the commit so you can check the result. Stage the files and commit again. To fix a file yourself, run `gdscript-formatter --safe path/to/file.gd`.
 2. **Linting:** `gdscript-formatter lint` on the same files.
 3. **Unit tests:** imports the project, then runs gdUnit4 on `res://tests`. Exit code 0 is the only pass. 100 means tests failed, 101 means there were warnings, and 105 means a test script didn't load, which stops every suite in the run. To run one suite, run `./addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a` followed by its path.
 

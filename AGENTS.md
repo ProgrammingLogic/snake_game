@@ -135,8 +135,10 @@ Prefer the project's scripts over calling tools directly. If you can't find how 
 
 It runs formatting, linting, and the gdUnit4 unit tests, and prints PASS or FAIL for each. [CONTRIBUTING.md](CONTRIBUTING.md#required-checks) explains each check.
 
-- If a check fails or can't run, don't propose the commit or call the work ready. Tell me what's wrong, including failures that were there before you started.
-- Fix formatting anywhere, including in `src/`, with `gdscript-formatter --safe path/to/file.gd`. The formatter is a tool.
+- If a check other than formatting fails, or any check can't run, don't propose the commit or call the work ready. Tell me what's wrong, including failures that were there before you started.
+- Formatting errors in game code don't block a commit, because the commit hook fixes them. List each file and the command that fixes it, `gdscript-formatter --safe path/to/file.gd`, then propose the commit as usual and assume I'll fix them while committing. Remind me that the hook stops the first attempt, so I need to stage the files and commit again.
+- Format the tests and tools you write yourself, before you hand them over.
+- If a committed file still fails formatting, the hook didn't run. Tell me, and don't call the work ready to push until it's fixed.
 - Fix failing tests and lint violations yourself in tests and tools. In game code, list each problem with its file, line, and fix, then wait for me.
 - Never get around a check unless I approve it. That includes `--no-verify`, `lint --disable`, `# gdlint-ignore` and `# gdlint-ignore-next-line` comments, `# fmt: off`, and skipping a test.
 
