@@ -39,3 +39,8 @@ Entry format:
 - **Why:** the reason, and who decided it
 - **Ruled out:** the alternatives and why they lost
 ```
+
+### Body parts follow a recorded path
+
+- **Why:** the head can turn at any angle on any frame, and each part has to go exactly where the head went. A human contributor chose to record the path in a `Curve2D`.
+- **Ruled out:** moving in 64-pixel steps, because the path only bent once per step. Making each part chase the one ahead, because of the **Theory** that parts would cut corners and spiral inward during a long turn.
