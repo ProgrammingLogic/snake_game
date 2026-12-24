@@ -7,4 +7,5 @@
 script = ExtResource("1_qnjlk")
 
 [node name="Snake" parent="." unique_id=1428807176 instance=ExtResource("2_s6lek")]
+unique_name_in_owner = true
 position = Vector2(931, 460)

@@ -1,4 +1,4 @@
-# ABOUTME: Unit tests for Snake: start, steering, movement, following the head's path, and growth.
+# ABOUTME: Unit tests for Snake: start, steering, movement, path following, growth, and wrapping.
 # ABOUTME: Each test lets the snake process single frames that cover a known distance or angle.
 extends GdUnitTestSuite
 ## Unit tests for [Snake].
@@ -11,6 +11,8 @@ const SNAKE_SCENE: PackedScene = preload("uid://dwiwrggoa3gp8")
 const POSITION_TOLERANCE: Vector2 = Vector2(0.1, 0.1)
 const DIRECTION_TOLERANCE: Vector2 = Vector2(0.001, 0.001)
 const ROTATION_TOLERANCE: float = 0.001
+## The head starts in the center. The sides differ, so mixing up the axes changes the result.
+const BOUNDS: Rect2 = Rect2(-200, -150, 400, 300)
 
 var _snake: Snake
 
@@ -196,6 +198,84 @@ func test_grow_adds_the_part_on_the_path_behind_the_tail() -> void:
 	_snake.grow()
 
 	_assert_part(_snake.tail, corner + Vector2(-32, 0), Vector2.RIGHT)
+
+
+## Crossing an edge moves the head to the opposite edge, plus the distance it went past the edge.
+## The other axis keeps its value. The last case crosses two edges in one frame.
+func test_head_wraps_to_the_opposite_edge_without_losing_distance(
+	direction: Vector2,
+	distance: float,
+	expected: Vector2,
+	_test_parameters := [
+		[Vector2.RIGHT, 230.0, Vector2(-170, 0)],
+		[Vector2.LEFT, 230.0, Vector2(170, 0)],
+		[Vector2.DOWN, 180.0, Vector2(0, -120)],
+		[Vector2.UP, 180.0, Vector2(0, 120)],
+		[Vector2(0.6, 0.8), 200.0, Vector2(120, -140)],
+		[Vector2(0.6, 0.8), 350.0, Vector2(-190, -20)],
+	],
+) -> void:
+	_snake.bounds = BOUNDS
+	_snake.direction = direction
+
+	await _travel(distance)
+
+	assert_vector(_snake.head.position).is_equal_approx(expected, POSITION_TOLERANCE)
+
+
+## The bounds reach past the screen by half a part's diagonal, so a part is hidden at any angle
+## before it wraps. They are relative to the snake's own position.
+func test_set_bounds_adds_a_margin_that_hides_a_whole_part() -> void:
+	_snake.position = Vector2(100, 50)
+
+	_snake.set_bounds(Vector2(400, 300))
+
+	assert_vector(_snake.bounds.position).is_equal_approx(
+		Vector2(-145.2548, -95.2548),
+		POSITION_TOLERANCE,
+	)
+	assert_vector(_snake.bounds.size).is_equal_approx(
+		Vector2(490.5097, 390.5097),
+		POSITION_TOLERANCE,
+	)
+
+
+## Each part wraps when it reaches the edge itself, not when the head does.
+func test_parts_wrap_one_at_a_time() -> void:
+	_snake.bounds = BOUNDS
+	_snake.grow()
+
+	await _travel(230.0)
+	_assert_part(_snake.head, Vector2(-170, 0), Vector2.RIGHT)
+	_assert_part(_snake.tail, Vector2(166, 0), Vector2.RIGHT)
+
+	await _travel(64.0)
+	_assert_part(_snake.head, Vector2(-106, 0), Vector2.RIGHT)
+	_assert_part(_snake.tail, Vector2(-170, 0), Vector2.RIGHT)
+
+
+## Wrapping doesn't change the path's length, so parts keep their spacing if the head then turns.
+## The head ends 32 pixels past the corner, which leaves the tail 32 pixels before it.
+func test_parts_follow_a_turn_made_after_wrapping() -> void:
+	_snake.bounds = BOUNDS
+	_snake.grow()
+	await _travel(230.0)
+
+	_snake.direction = Vector2.DOWN
+	await _travel(32.0)
+
+	_assert_part(_snake.head, Vector2(-170, 32), Vector2.DOWN)
+	_assert_part(_snake.tail, Vector2(198, 0), Vector2.RIGHT)
+
+
+## A part added while the snake crosses an edge appears on the side the path came from.
+func test_grow_after_the_head_wraps_adds_the_part_before_the_edge() -> void:
+	_snake.bounds = BOUNDS
+	await _travel(230.0)
+
+	_snake.grow()
+
+	_assert_part(_snake.tail, Vector2(166, 0), Vector2.RIGHT)
 
 
 ## Lets the snake process exactly one frame, at the speed that covers [param distance] pixels.
