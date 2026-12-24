@@ -1,7 +1,8 @@
 class_name Snake
 extends CharacterBody2D
+## The player's snake. Moves constantly and turns with the move_* input actions.
 
-@export var speed := 256 # speed in pixels/second
+@export var speed := 256 ## speed in pixels/second
 @onready var _snake_head: Node2D = %SnakeHead # The snake's head
 ## directions the snake can be going
 enum Directions {
@@ -17,7 +18,7 @@ var _direction_mappings: Dictionary[Directions, int] = {
 	Directions.LEFT: 180,
 	Directions.UP: 270,
 }
-var direction: Directions # the direction the snake is facing
+var direction: Directions ## the direction the snake is facing
 
 
 func _ready() -> void:
