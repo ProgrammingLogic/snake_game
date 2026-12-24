@@ -166,7 +166,7 @@ It runs formatting, linting, and the gdUnit4 unit tests, and prints PASS or FAIL
 
 ## Testing
 
-We use gdUnit4, with suites in `tests/`. For new core logic and bug fixes in core logic, we follow TDD: you write a failing test and confirm it fails, then stop and hand it to me. I write the game code, and you confirm the test passes. Before you write or change a test, read [docs/agents/testing.md](docs/agents/testing.md) and follow it.
+We use gdUnit4, with suites in `tests/`. Where possible, we write tests before the code is finished, for features, bug fixes, and anything else we build. You write the tests and confirm they fail, then stop and hand them to me. They can refer to code that doesn't exist yet, even if that stops them from loading. I write the game code, and you confirm the tests pass. Before you write or change a test, read [docs/agents/testing.md](docs/agents/testing.md) and follow it.
 
 ## Debugging
 
