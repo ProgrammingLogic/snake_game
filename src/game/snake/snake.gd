@@ -1,9 +1,7 @@
 class_name Snake
-extends CharacterBody2D
+extends Node2D
 ## The player's snake. Moves constantly and turns with the move_* input actions.
 
-@export var speed := 256 ## speed in pixels/second
-@onready var _snake_head: Node2D = %SnakeHead # The snake's head
 ## directions the snake can be going
 enum Directions {
 	LEFT,
@@ -11,6 +9,17 @@ enum Directions {
 	RIGHT,
 	DOWN,
 }
+
+const BODY_PART_SIZE := 64 ## size of each body part in pixels
+
+var body_parts: Array[SnakeBody] = [] ## the snake's parts, from head to tail
+var tail: SnakeBody ## the last body part in the snake
+var _unshifted_distance: float = 0.0 # distance saved up toward the next shift
+
+@onready var head: SnakeBody = %SnakeHead ## the first body part of the snake
+
+@export var speed := 512 ## speed in pixels/second
+
 ## directions mapped to how many degrees to turn the snake body
 var _direction_mappings: Dictionary[Directions, int] = {
 	Directions.RIGHT: 0,
@@ -22,13 +31,42 @@ var direction: Directions ## the direction the snake is facing
 
 
 func _ready() -> void:
+	body_parts = [head]
+	tail = head
+	head.place_at(head.position, Vector2.RIGHT)
 	_change_direction(Directions.RIGHT)
 
 
-func _physics_process(_delta: float) -> void:
-	var angle: float = deg_to_rad(_direction_mappings[direction])
-	velocity = Vector2.from_angle(angle) * speed
-	move_and_slide()
+func _process(delta: float) -> void:
+	_unshifted_distance += speed * delta
+	while _unshifted_distance >= BODY_PART_SIZE:
+		_unshifted_distance -= BODY_PART_SIZE
+		shift(Vector2.from_angle(deg_to_rad(_direction_mappings[direction])))
+	for body_part: SnakeBody in body_parts:
+		body_part.slide(_unshifted_distance / BODY_PART_SIZE)
+
+
+## moves the head one body part, then moves each part to where the part ahead was
+func shift(shift_direction: Vector2) -> void:
+	head.move_to(
+		head.grid_position + shift_direction.normalized() * BODY_PART_SIZE,
+		shift_direction,
+	)
+
+	for index: int in range(1, body_parts.size()):
+		body_parts[index].move_to(
+			body_parts[index - 1].previous_position,
+			body_parts[index - 1].previous_direction,
+		)
+
+
+## adds one part where the tail was before the last shift
+func grow() -> void:
+	var new_body_part: SnakeBody = SnakeBodyFactory.create()
+	body_parts.append(new_body_part)
+	add_child(new_body_part)
+	new_body_part.place_at(tail.previous_position, tail.previous_direction)
+	tail = new_body_part
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,10 +78,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_direction(Directions.DOWN)
 	elif event.is_action_pressed("move_left"):
 		_change_direction(Directions.LEFT)
+	elif event.is_action_pressed("grow"):
+		grow()
 
 
 ## change the snake's direction
 func _change_direction(new_direction: Directions):
 	assert(new_direction in _direction_mappings.keys())
 	direction = new_direction
-	_snake_head.rotation_degrees = _direction_mappings[new_direction]
+	head.rotation_degrees = _direction_mappings[new_direction]
