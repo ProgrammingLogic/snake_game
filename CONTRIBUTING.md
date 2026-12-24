@@ -105,11 +105,11 @@ BREAKING CHANGE: saves made before this version no longer load.
 
 ### Size
 
-Aim for 300 changed lines or fewer, counting both added and removed lines. This is a guideline, not a limit. If a pull request goes over, split it or say in the description why it can't be split.
+Aim for about 300 changed lines or fewer in `.gd` files, counting both added and removed lines. This is a guideline, not a limit. If a pull request goes well over, split it or say in the description why it can't be split.
 
 Don't count:
 
-- Scenes, resources, assets, and files Godot generates, such as `.import` and `.uid`
+- Any other file type, such as `.md`, `.tscn`, `.tres`, `.import`, and `.uid`
 - Third-party addons
 - Deleted files
 - Renames and formatting done by a tool. Put these in their own pull request.
